@@ -1,0 +1,121 @@
+import { sqliteTable, integer, text } from 'drizzle-orm/sqlite-core';
+
+export const pdfs = sqliteTable('pdfs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  subject: text('subject').notNull(),
+  chapter: text('chapter').notNull(),
+  title: text('title').notNull(),
+  type: text('type').notNull(),
+  difficulty: text('difficulty').notNull(),
+  duration: integer('duration'),
+  fileUrl: text('file_url').notNull(),
+  thumbnailUrl: text('thumbnail_url'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const doubts = sqliteTable('doubts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  isPublic: integer('is_public', { mode: 'boolean' }).default(true),
+  isResolved: integer('is_resolved', { mode: 'boolean' }).default(false),
+  studentName: text('student_name').notNull(),
+  studentEmail: text('student_email').notNull(),
+  attachmentUrl: text('attachment_url'),
+  createdAt: text('created_at').notNull(),
+});
+
+export const doubtReplies = sqliteTable('doubt_replies', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  doubtId: integer('doubt_id').references(() => doubts.id),
+  replyText: text('reply_text').notNull(),
+  isAdmin: integer('is_admin', { mode: 'boolean' }).default(false),
+  replierName: text('replier_name').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const examSettings = sqliteTable('exam_settings', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  settingKey: text('setting_key').notNull().unique(),
+  settingValue: text('setting_value').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const fakeStats = sqliteTable('fake_stats', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  statName: text('stat_name').notNull(),
+  statValue: integer('stat_value').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
+export const visitorLogs = sqliteTable('visitor_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  sessionId: text('session_id').notNull(),
+  visitedAt: text('visited_at').notNull(),
+});
+
+
+// Auth tables for better-auth
+export const user = sqliteTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: integer("email_verified", { mode: "boolean" })
+    .$defaultFn(() => false)
+    .notNull(),
+  image: text("image"),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .$defaultFn(() => new Date())
+    .notNull(),
+});
+
+export const session = sqliteTable("session", {
+  id: text("id").primaryKey(),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  token: text("token").notNull().unique(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+});
+
+export const account = sqliteTable("account", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: integer("access_token_expires_at", {
+    mode: "timestamp",
+  }),
+  refreshTokenExpiresAt: integer("refresh_token_expires_at", {
+    mode: "timestamp",
+  }),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+export const verification = sqliteTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).$defaultFn(
+    () => new Date(),
+  ),
+});
